@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Жим 150">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+  <title>Жим 150 | Пауербілдінг 50/50</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #f97316;
+      --accent-dim: rgba(249, 115, 22, 0.16);
+      --green: #2ea043;
+      --green-dim: rgba(46, 160, 67, 0.18);
+      --blue: #58a6ff;
+      --blue-dim: rgba(88, 166, 255, 0.14);
+      --red: #f85149;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    code {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    }
+
+    /* Sticky Top Timer Bar */
+    .timer-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(13, 17, 23, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .timer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--text);
+      min-width: 68px;
+    }
+
+    .timer-display.running {
+      color: var(--accent);
+    }
+
+    .timer-display.done {
+      color: var(--green);
+    }
+
+    .timer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d1117;
+    }
+
+    .btn-icon {
+      padding: 8px 10px;
+      min-width: 36px;
+    }
+
+    .presets-row {
+      max-width: 640px;
+      margin: 8px auto 0;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .presets-row.hidden {
+      display: none;
+    }
+
+    .preset-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 2px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px 12px 20px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Day Switcher */
+    .day-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .day-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .day-btn small {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+
+    .day-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* Day Header */
+    .day-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .day-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .day-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-dim);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .reset-day-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Exercise Cards */
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ex-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .ex-card.done {
+      border-color: var(--green);
+      background: linear-gradient(180deg, rgba(46, 160, 67, 0.08), var(--surface));
+    }
+
+    .ex-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .ex-check {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: transparent;
+      font-weight: 900;
+      font-size: 15px;
+    }
+
+    .ex-card.done .ex-check {
+      background: var(--green);
+      border-color: var(--green);
+      color: #0d1117;
+    }
+
+    .ex-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ex-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: var(--text);
+    }
+
+    .ex-card.done .ex-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .ex-sets {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .ex-tip {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .ex-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(48, 54, 61, 0.8);
+      gap: 8px;
+    }
+
+    .rest-tag {
+      font-size: 12px;
+      color: var(--blue);
+      background: var(--blue-dim);
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ex-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      min-width: 0;
+    }
+
+    /* Cards & Sections for Progress & Rules */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+
+    .card p, .card li {
+      font-size: 13.5px;
+      color: #c9d1d9;
+      margin: 0 0 6px;
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    /* Roadmap */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stage-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--muted);
+      min-width: 0;
+    }
+
+    .stage-btn strong {
+      display: block;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .stage-btn span {
+      font-size: 11px;
+    }
+
+    .stage-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .stage-btn.active strong {
+      color: var(--accent);
+    }
+
+    .pyramid-preview {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .pyramid-preview strong {
+      color: var(--accent);
+    }
+
+    /* Journal */
+    .form-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .log-item > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .log-del {
+      background: transparent;
+      border: none;
+      color: var(--red);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px 6px;
+      flex-shrink: 0;
+    }
+
+    .highlight-box {
+      background: var(--accent-dim);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(13, 17, 23, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+      min-width: 0;
+    }
+
+    @media (max-width: 380px) {
+      .day-switcher {
+        gap: 6px;
+      }
+      .day-btn {
+        padding: 9px 4px;
+        font-size: 12.5px;
+      }
+      .day-btn small {
+        font-size: 10.5px;
+      }
+      .stage-btn strong {
+        font-size: 13.5px;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .nav-btn .ico {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Compact Mobile Timer -->
+  <header class="timer-header">
+    <div class="timer-row">
+      <div class="timer-left">
+        <div id="timerDisplay" class="timer-display">04:00</div>
+      </div>
+      <div class="timer-actions">
+        <button id="timerToggle" class="btn btn-primary" onclick="toggleTimer()">Старт</button>
+        <button class="btn btn-icon" onclick="resetTimer()" title="Скинути">↺</button>
+        <button id="presetsToggle" class="btn btn-icon" onclick="togglePresets()" title="Пресети">▾</button>
+      </div>
+    </div>
+    <div id="presetsRow" class="presets-row">
+      <button class="preset-btn" data-sec="90" onclick="setTimer(90)">1:30</button>
+      <button class="preset-btn" data-sec="120" onclick="setTimer(120)">2:00</button>
+      <button class="preset-btn" data-sec="150" onclick="setTimer(150)">2:30</button>
+      <button class="preset-btn" data-sec="210" onclick="setTimer(210)">3:30</button>
+      <button class="preset-btn active" data-sec="240" onclick="setTimer(240)">4:00</button>
+      <button class="preset-btn" data-sec="300" onclick="setTimer(300)">5:00</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: WORKOUTS -->
+    <section id="tab-workout" class="tab-panel active">
+      <div class="day-switcher">
+        <button class="day-btn active" data-day="mon" onclick="selectDay('mon')">
+          ПН<small>Жим + Руки</small>
+        </button>
+        <button class="day-btn" data-day="wed" onclick="selectDay('wed')">
+          СР<small>Спина + Плечі</small>
+        </button>
+        <button class="day-btn" data-day="fri" onclick="selectDay('fri')">
+          ПТ<small>Пауза + Ноги</small>
+        </button>
+      </div>
+
+      <div class="day-header">
+        <h1 id="dayTitle" class="day-title"></h1>
+        <div class="day-meta">
+          <span id="dayProgress" class="progress-pill">0 / 5 виконано</span>
+          <button class="reset-day-btn" onclick="resetCurrentDay()">Скинути день</button>
+        </div>
+      </div>
+
+      <div id="exerciseList" class="exercise-list"></div>
+    </section>
+
+    <!-- TAB 2: PROGRESS & CALCULATOR -->
+    <section id="tab-progress" class="tab-panel">
+      <div class="card">
+        <h2>Маршрут до 150 кг (Топ-підхід ПН)</h2>
+        <p style="color: var(--muted); margin-bottom: 10px;">
+          Натисни свій поточний етап — піраміда жиму в Понеділок автоматично перерахується за формулою <b>Топ / −5 / −15 / −15</b>.
+        </p>
+        <div id="stageGrid" class="stage-grid"></div>
+        <div id="pyramidPreview" class="pyramid-preview"></div>
+      </div>
+
+      <div class="card">
+        <h2>Журнал підходів і рекордів</h2>
+        <div class="form-row">
+          <input id="logExercise" type="text" placeholder="Вправа (напр. Жим ПН)">
+          <input id="logResult" type="text" placeholder="Вага × повт (115×5)">
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="addLog()">Записати в журнал</button>
+        <div id="logList" class="log-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RULES & RECOMP -->
+    <section id="tab-rules" class="tab-panel">
+      <div class="card">
+        <h2>Прогресія (+5 кг) та Формула ПН</h2>
+        <ul>
+          <li><b>Крок ваги:</b> строго по <b>+5 кг</b>, без половинчастих млинців.</li>
+          <li><b>Жим у Понеділок:</b> дивишся тільки на топ-підхід. Закрив <b>×6 з RIR 1</b> → наступного тижня +5 кг на <b>×4</b>.</li>
+          <li><b>Формула піраміди:</b> 1-й = Топ (×4–6), 2-й = <b>Топ −5 кг</b> (×6), 3-й = <b>Топ −15 кг</b> (×8), 4-й = <b>Топ −15 кг</b> (×6, опціонально — ріжеш першим, якщо забиті дельти).</li>
+          <li><b>Інші вправи:</b> дійшов до верху діапазону з чистою технікою → +5 кг.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Безпека соло та Підвідні підходи</h2>
+        <ul>
+          <li><b>Підвідні перед жимом і присядом:</b> не пропускай навіть коли поспішаєш — <code>гриф → 60 → 80 → 95 → 105×1</code>, потім робочий 115×4.</li>
+          <li><b>Жим лежачи:</b> без замків (або в рамі), завжди <b>RIR 1–2</b> (без відмови).</li>
+          <li><b>Присяд:</b> строго в рамі зі страхувальними упорами. Тримай <code>100×6×4</code> рівно 1–2 тижні; поки корпус не перестане клювати — вагу не піднімай.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Делоад і План Б</h2>
+        <ul>
+          <li><b>Правило 3 тижнів:</b> 3 тижні поспіль немає прогресу у вазі чи повтореннях → 1 тиждень розвантаження (~60% підходів, ваги на 10–15% легші).</li>
+          <li><b>План Б:</b> якщо друге розвантаження поспіль припадає на ту саму вагу → переходиш на 3–4 тижні в режим важких трійок (<code>×3</code>) у топ-підході замість 4–6.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Рекомпозиція (105 → 100–102 кг)</h2>
+        <ul>
+          <li><b>Білок:</b> стабільно <b>180–200 г/день</b> щодня (натуралка, звичайна їжа).</li>
+          <li><b>Дні тренувань (Пн/Ср/Пт):</b> нормальні порції вуглеводів, обов'язково щільний прийом за 1.5–2 год до залу (~17:00).</li>
+          <li><b>Дні відпочинку:</b> ріжеш гарніри й зайві жири на третину + 6–8 тис. кроків на день.</li>
+        </ul>
+        <div class="highlight-box">
+          Без креатину запас швидкої енергії менший — дисципліна з 4–5 хв відпочинку на важкому жимі та вуглеводами перед залом критична для росту силових.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="workout" onclick="switchTab('workout')">
+      <span class="ico">🏋️</span>
+      <span>Тренування</span>
+    </button>
+    <button class="nav-btn" data-tab="progress" onclick="switchTab('progress')">
+      <span class="ico">📈</span>
+      <span>Прогрес</span>
+    </button>
+    <button class="nav-btn" data-tab="rules" onclick="switchTab('rules')">
+      <span class="ico">📋</span>
+      <span>Правила</span>
+    </button>
+  </nav>
+
+  <script>
+    const STAGES = [
+      { top: 115, label: '115×4–6', sub: 'Старт' },
+      { top: 120, label: '120×4–6', sub: 'Етап 2' },
+      { top: 125, label: '125×4–6', sub: 'Етап 3' },
+      { top: 130, label: '130×4–6', sub: 'Етап 4' },
+      { top: 135, label: '135×4–6', sub: 'Передпік' },
+      { top: 150, label: '150×1', sub: 'ЦІЛЬ 🏆', isGoal: true }
+    ];
+
+    function getMondayBenchSets(topWeight) {
+      const w = topWeight === 150 ? 135 : topWeight;
+      const w2 = w - 5;
+      const w3 = w - 15;
+      return `${w}×4–6 (топ), ${w2}×6, ${w3}×8, ${w3}×6*`;
+    }
+
+    function getWorkouts(topWeight) {
+      const w = topWeight === 150 ? 135 : topWeight;
+      const warmup = w <= 115
+        ? 'гриф → 60 → 80 → 95 → 105×1'
+        : `гриф → 60 → 80 → 100 → ${w - 10}×1`;
+
+      return {
+        mon: {
+          title: 'Понеділок: Важкий жим + Руки',
+          exercises: [
+            {
+              id: 'mon_1',
+              name: 'Жим лежачи (класика)',
+              sets: getMondayBenchSets(topWeight),
+              tip: `Підвідні: ${warmup}. *Останній підхід (${w - 15}×6) — опц.: ріж першим, якщо дельти забиті. Без замків, RIR 1–2.`,
+              rest: 270,
+              restLabel: '4:30',
+              tag: 'Сила'
+            },
+            {
+              id: 'mon_2',
+              name: 'Жим вузьким хватом (штанга)',
+              sets: '90×8, 90×8, 80×10',
+              tip: 'Хват на ширині плечей (початок насічки), лікті притиснуті вздовж ребер, гриф на низ грудини.',
+              rest: 150,
+              restLabel: '2:30',
+              tag: 'Дожим / Трицепс'
+            },
+            {
+              id: 'mon_3',
+              name: 'Біцепс у тренажері Скотта',
+              sets: '60×12, 60×10, 50×10, 50×8',
+              tip: 'Лікті жорстко зафіксовані, без ривків корпусом, контрольоване опускання.',
+              rest: 90,
+              restLabel: '1:30',
+              tag: 'Біцепс'
+            },
+            {
+              id: 'mon_4',
+              name: 'Французький жим у блоці з V-ручкою (з-за голови)',
+              sets: '4 × 12, 10, 10, 8 (робоча вага)',
+              tip: 'Підбери реальну робочу вагу (не з розгинань вниз). Спиною до блоку, розтяг довгої головки трицепса.',
+              rest: 120,
+              restLabel: '2:00',
+              tag: 'Трицепс'
+            },
+            {
+              id: 'mon_5',
+              name: 'Біцепс у нижньому блоці з V-ручкою',
+              sets: '3 × 12, 10, 10 (робоча вага)',
+              tip: 'Та сама V-ручка на нижній блок. Постійний натяг по всій амплітуді, лікті біля корпусу.',
+              rest: 90,
+              restLabel: '1:30',
+              tag: 'Біцепс'
+            }
+          ]
+        },
+        wed: {
+          title: 'Середа: Спина, Плечі, Передпліччя',
+          exercises: [
+            {
+              id: 'wed_1',
+              name: 'Тяга в маятнику',
+              sets: '100×10, 100×10, 100×8, 100×8',
+              tip: 'Тягни ліктями назад, не біцепсом. Плавна негативна фаза.',
+              rest: 150,
+              restLabel: '2:30',
+              tag: 'Товщина спини'
+            },
+            {
+              id: 'wed_2',
+              name: 'Тяга V-ручкою на ширину',
+              sets: '60×10, 55×10, 50×12, 50×12',
+              tip: 'Плечі опущені вниз, тягни до верхньої частини грудей без завалу назад.',
+              rest: 120,
+              restLabel: '2:00',
+              tag: 'Ширина спини'
+            },
+            {
+              id: 'wed_3',
+              name: 'Жим гантелей сидячи (70–80°)',
+              sets: '34×10, 36×8, 36×8 (кг на руку)',
+              tip: 'Суворо запас 2 повтори (RIR 2)! Не працюй у відмову, щоб не спалити дельти перед п\'ятницею.',
+              rest: 150,
+              restLabel: '2:30',
+              tag: 'Плечі'
+            },
+            {
+              id: 'wed_4',
+              name: 'Махи в тренажері (середня дельта)',
+              sets: '30×12, 30×10, 30×10, 25×12',
+              tip: '4 робочі підходи. Піднімай ліктями в сторони, плечі не задирай до вух.',
+              rest: 90,
+              restLabel: '1:30',
+              tag: 'Середня дельта'
+            },
+            {
+              id: 'wed_5',
+              name: 'Зворотний метелик (задня дельта)',
+              sets: '20×15 × 3',
+              tip: 'Лопатки НЕ зводити! Розтягуй ручки максимально в сторони по широкій дузі з мікропаузою.',
+              rest: 90,
+              restLabel: '1:30',
+              tag: 'Постава / Задня'
+            },
+            {
+              id: 'wed_6',
+              name: 'Молотки з гантелями',
+              sets: '18–20 кг (на руку) × 8–10 × 3',
+              tip: 'Прицільно на брахіаліс і передпліччя, без зайвого дублювання понеділкового біцепса.',
+              rest: 90,
+              restLabel: '1:30',
+              tag: 'Брахіаліс'
+            },
+            {
+              id: 'wed_7',
+              name: 'Зворотні згинання (передпліччя)',
+              sets: '25×12, 25×10, 25×10',
+              tip: 'Хват зверху, кисті рівні, плавний контроль.',
+              rest: 90,
+              restLabel: '1:30',
+              tag: 'Передпліччя'
+            }
+          ]
+        },
+        fri: {
+          title: 'П\'ятниця: Жим із паузою + Ноги',
+          exercises: [
+            {
+              id: 'fri_1',
+              name: 'Жим лежачи (пауза 1 сек на грудях)',
+              sets: '95×5 × 4',
+              tip: 'Підвідні перед робочими. Прогресія: 95×5×4 → 100×5×4 → 105×4×4. Чітка пауза на грудях, без відбиву.',
+              rest: 210,
+              restLabel: '3:30',
+              tag: 'Техніка жиму'
+            },
+            {
+              id: 'fri_2',
+              name: 'Присяд зі штангою (в рамі з упорами)',
+              sets: '100×6 × 4',
+              tip: 'Підвідні + суворо страхувальні упори! 1–2 тижні рівно 100×6×4; коли корпус не клює → 105 → 110.',
+              rest: 210,
+              restLabel: '3:30',
+              tag: 'Ноги / База'
+            },
+            {
+              id: 'fri_3',
+              name: 'Розгинання ніг (квадрицепс)',
+              sets: '90×15, 95×12, 100×10, 90×12',
+              tip: 'Коротка пауза у верхній точці для пікового скорочення.',
+              rest: 90,
+              restLabel: '1:30',
+              tag: 'Квадрицепс'
+            },
+            {
+              id: 'fri_4',
+              name: 'Згинання ніг (біцепс стегна)',
+              sets: '4 × 10–15',
+              tip: 'Таз притиснутий до лавки, повільне розгинання.',
+              rest: 90,
+              restLabel: '1:30',
+              tag: 'Біцепс стегна'
+            },
+            {
+              id: 'fri_5',
+              name: 'Ікри (стоячи / тренажер)',
+              sets: '4 × 15–20',
+              tip: 'Повна амплітуда з розтягом унизу, робота до печіння.',
+              rest: 90,
+              restLabel: '1:30',
+              tag: 'Ікри'
+            }
+          ]
+        }
+      };
+    }
+
+    // State
+    const STORAGE_KEY = 'pb150_final_v2';
+    let state = loadState();
+    let currentDay = state.day || 'mon';
+    let timerSeconds = 240;
+    let timerDefault = 240;
+    let timerRemainingMs = 240 * 1000;
+    let timerEndTime = null;
+    let timerInterval = null;
+    let wakeLock = null;
+    let wakeLockRequested = false;
+    let audioCtx = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { day: 'mon', done: {}, topWeight: 115, logs: [] };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Tabs
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      if (tab === 'progress') {
+        renderStages();
+        renderLogs();
+      }
+    }
+
+    // Workouts
+    function selectDay(day) {
+      currentDay = day;
+      state.day = day;
+      saveState();
+      document.querySelectorAll('.day-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.day === day);
+      });
+      renderWorkout();
+    }
+
+    function renderWorkout() {
+      const workouts = getWorkouts(state.topWeight || 115);
+      const data = workouts[currentDay];
+      document.getElementById('dayTitle').textContent = data.title;
+
+      const list = document.getElementById('exerciseList');
+      list.innerHTML = '';
+
+      let doneCount = 0;
+      data.exercises.forEach(ex => {
+        const isDone = !!state.done[ex.id];
+        if (isDone) doneCount++;
+
+        const card = document.createElement('div');
+        card.className = 'ex-card' + (isDone ? ' done' : '');
+        card.innerHTML = `
+          <div class="ex-top">
+            <button class="ex-check" onclick="toggleExercise('${ex.id}')" aria-label="Виконано">✓</button>
+            <div class="ex-info">
+              <h3 class="ex-name">${ex.name}</h3>
+              <div class="ex-sets">${ex.sets}</div>
+              <p class="ex-tip">${ex.tip}</p>
+            </div>
+          </div>
+          <div class="ex-footer">
+            <span class="ex-badge">${ex.tag}</span>
+            <button class="rest-tag" onclick="startRest(${ex.rest})">⏱ Відпочинок ${ex.restLabel}</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      document.getElementById('dayProgress').textContent = `${doneCount} / ${data.exercises.length} виконано`;
+    }
+
+    function toggleExercise(id) {
+      state.done[id] = !state.done[id];
+      saveState();
+      renderWorkout();
+    }
+
+    function resetCurrentDay() {
+      const workouts = getWorkouts(state.topWeight || 115);
+      workouts[currentDay].exercises.forEach(ex => {
+        delete state.done[ex.id];
+      });
+      saveState();
+      renderWorkout();
+    }
+
+    // Progress & Stages
+    function renderStages() {
+      const grid = document.getElementById('stageGrid');
+      const currentTop = state.topWeight || 115;
+      grid.innerHTML = '';
+
+      STAGES.forEach(st => {
+        const btn = document.createElement('button');
+        btn.className = 'stage-btn' + (currentTop === st.top ? ' active' : '');
+        btn.onclick = () => {
+          state.topWeight = st.top;
+          saveState();
+          renderStages();
+          renderWorkout();
+        };
+        btn.innerHTML = `<strong>${st.label}</strong><span>${st.sub}</span>`;
+        grid.appendChild(btn);
+      });
+
+      const preview = document.getElementById('pyramidPreview');
+      if (currentTop === 150) {
+        preview.innerHTML = `🏆 <strong>Цільовий пік 150×1!</strong> Робоча база на понеділок: <strong>${getMondayBenchSets(135)}</strong>.`;
+      } else {
+        preview.innerHTML = `Активна піраміда жиму ПН: <strong>${getMondayBenchSets(currentTop)}</strong><br><span style="color:var(--muted);font-size:12px;">Закрив ${currentTop}×6 (RIR 1) → тисни наступний етап ${currentTop + 5} кг.</span>`;
+      }
+    }
+
+    // Journal
+    function renderLogs() {
+      const list = document.getElementById('logList');
+      list.innerHTML = '';
+      if (!state.logs || state.logs.length === 0) {
+        list.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:8px;">Поки записів немає. Фіксуй топ-підходи тут.</div>';
+        return;
+      }
+      state.logs.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `
+          <div>
+            <strong>${escapeHtml(item.ex)}</strong> — <span style="color:var(--accent);font-weight:700;">${escapeHtml(item.res)}</span>
+            <div style="font-size:11px;color:var(--muted);">${item.date}</div>
+          </div>
+          <button class="log-del" onclick="deleteLog(${idx})" title="Видалити">✕</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function addLog() {
+      const exInput = document.getElementById('logExercise');
+      const resInput = document.getElementById('logResult');
+      const ex = exInput.value.trim();
+      const res = resInput.value.trim();
+      if (!ex || !res) return;
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: '2-digit' });
+      state.logs = state.logs || [];
+      state.logs.unshift({ ex, res, date: dateStr });
+      saveState();
+
+      exInput.value = '';
+      resInput.value = '';
+      renderLogs();
+    }
+
+    function deleteLog(idx) {
+      state.logs.splice(idx, 1);
+      saveState();
+      renderLogs();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Screen Wake Lock (safe fallback if unsupported)
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+        return;
+      }
+      if (wakeLock || document.visibilityState !== 'visible') return;
+      wakeLockRequested = true;
+      try {
+        const sentinel = await navigator.wakeLock.request('screen');
+        if (!timerInterval || !wakeLockRequested) {
+          sentinel.release().catch(() => {});
+          return;
+        }
+        wakeLock = sentinel;
+        wakeLock.addEventListener('release', () => {
+          if (wakeLock === sentinel) wakeLock = null;
+        });
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      wakeLockRequested = false;
+      if (wakeLock) {
+        const sentinel = wakeLock;
+        wakeLock = null;
+        sentinel.release().catch(() => {});
+      }
+    }
+
+    function primeAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      } catch (e) {}
+    }
+
+    // Timer (timestamp-anchored to Date.now() so screen lock / background never drifts)
+    function formatTime(sec) {
+      const safeSec = Math.max(0, Math.floor(sec));
+      const m = Math.floor(safeSec / 60);
+      const s = safeSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      const disp = document.getElementById('timerDisplay');
+      const btn = document.getElementById('timerToggle');
+      disp.textContent = formatTime(timerSeconds);
+      disp.classList.toggle('running', !!timerInterval && timerSeconds > 0);
+      disp.classList.toggle('done', timerSeconds === 0);
+      btn.textContent = timerInterval ? 'Пауза' : 'Старт';
+    }
+
+    function syncTimer() {
+      if (!timerInterval || timerEndTime === null) return;
+      const remaining = timerEndTime - Date.now();
+      if (remaining <= 0) {
+        timerRemainingMs = 0;
+        timerSeconds = 0;
+        stopTimer();
+        updateTimerUI();
+        playBeep();
+        return;
+      }
+      timerRemainingMs = remaining;
+      const nextSeconds = Math.ceil(remaining / 1000);
+      if (nextSeconds !== timerSeconds) {
+        timerSeconds = nextSeconds;
+        updateTimerUI();
+      }
+    }
+
+    function setTimer(sec) {
+      stopTimer();
+      timerDefault = sec;
+      timerSeconds = sec;
+      timerRemainingMs = sec * 1000;
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.sec) === sec);
+      });
+      updateTimerUI();
+    }
+
+    function startRest(sec) {
+      setTimer(sec);
+      toggleTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        if (timerEndTime !== null) {
+          timerRemainingMs = Math.max(0, timerEndTime - Date.now());
+          timerSeconds = Math.ceil(timerRemainingMs / 1000);
+        }
+        stopTimer();
+        updateTimerUI();
+        return;
+      }
+      primeAudio();
+      if (timerRemainingMs <= 0) {
+        timerRemainingMs = timerDefault * 1000;
+        timerSeconds = timerDefault;
+      }
+      timerEndTime = Date.now() + timerRemainingMs;
+      timerInterval = setInterval(syncTimer, 250);
+      requestWakeLock();
+      updateTimerUI();
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerEndTime = null;
+      releaseWakeLock();
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timerSeconds = timerDefault;
+      timerRemainingMs = timerDefault * 1000;
+      updateTimerUI();
+    }
+
+    function togglePresets() {
+      const row = document.getElementById('presetsRow');
+      const btn = document.getElementById('presetsToggle');
+      row.classList.toggle('hidden');
+      btn.textContent = row.classList.contains('hidden') ? '▸' : '▾';
+    }
+
+    function playBeep() {
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = audioCtx || new AudioCtx();
+        audioCtx = ctx;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && timerInterval) {
+        syncTimer();
+        if (timerInterval) requestWakeLock();
+      }
+    });
+
+    window.addEventListener('pageshow', () => {
+      if (timerInterval) {
+        syncTimer();
+        if (timerInterval) requestWakeLock();
+      }
+    });
+
+    // Register Service Worker for full offline PWA support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+
+    // Init
+    selectDay(currentDay);
+    updateTimerUI();
+  </script>
+</body>
+</html>
